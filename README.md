@@ -1,161 +1,134 @@
-# 🚀 ESP32 GPS Live Tracker with Web Map (Leaflet.js)
+# 🛰️ ESP32 GPS Live Tracker with Web Map
 
-A compact and efficient live GPS tracker built using **ESP32-WROOM-32** and the **u-blox NEO-6M** GPS module. This project displays GPS status on a **16x2 LCD** and serves a live map through **Leaflet.js**, hosted locally on the ESP32 over Wi-Fi. With ~6-meter accuracy, it's an ideal fit for portable and self-contained GPS tracking applications.
+![ESP32](https://img.shields.io/badge/ESP32-WROOM--32-E7352C?logo=espressif&logoColor=white)
+![Arduino](https://img.shields.io/badge/Arduino-C%2B%2B-00878F?logo=arduino&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Leaflet.js-199900?logo=leaflet&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
----
+A compact live GPS tracker built with an **ESP32-WROOM-32** and a **u-blox NEO-6M** GPS module. The ESP32 parses NMEA data from the GPS, shows its status on a **16x2 I2C LCD**, and hosts a **web page with a live Leaflet.js map** that any device on the same Wi-Fi network can open. Typical accuracy is about **6 meters**. Everything sits in a custom **3D-printed enclosure** designed in Autodesk Inventor.
 
-## 🛠 Features
-
-- ✅ Real-time location tracking with u-blox NEO-6M
-- ✅ Local web server hosted on the ESP32
-- ✅ Interactive and responsive map powered by [Leaflet.js](https://leafletjs.com)
-- ✅ LCD display with live GPS status messages
-- ✅ Auto-updating map every 3 seconds
-- ✅ Typical GPS accuracy: ~6 meters
-- ✅ Works entirely offline—no cloud or third-party APIs
+![Live map served by the ESP32](assets/MAP.jpg)
 
 ---
 
-## 🔌 Hardware Required
+## ✨ Features
 
-| Component          | Description                     |
-|-------------------|---------------------------------|
-| ESP32-WROOM-32     | Main microcontroller             |
-| u-blox NEO-6M GPS | GPS module (UART interface)     |
-| 16x2 LCD (I2C)     | Status display                  |
-| Breadboard + wires | Standard jumper wires           |
-| Power source       | 5V via USB or battery            |
-
----
-
-## ⚙ Pin Connections
-
-| ESP32 Pin    | GPS NEO-6M | LCD (I2C) |
-|--------------|------------|-----------|
-| RX (GPIO16)  | TX         | —         |
-| TX (GPIO17)  | Not used   | —         |
-| 3.3V or 5V   | VCC        | VCC       |
-| GND          | GND        | GND       |
-| SDA (GPIO21) | —          | SDA       |
-| SCL (GPIO22) | —          | SCL       |
-
-> 💡 Libraries used: `TinyGPS++` for GPS data parsing and `LiquidCrystal_I2C` for LCD control.
+- 📍 Real-time position from the u-blox NEO-6M over UART
+- 🧮 Custom NMEA (`$GPGGA`) parser that converts coordinates to decimal degrees, without external GPS libraries
+- 🌐 Web server on the ESP32 that serves a page with latitude, longitude, altitude, satellite count and a live map
+- 🗺️ Interactive map using [Leaflet.js](https://leafletjs.com) and OpenStreetMap tiles, refreshed every 5 seconds
+- 📟 LCD status messages: **"Waiting for GPS"**, then **"GPS Connected"** once a fix is acquired
+- 📦 Custom 3D-printed housing with cutouts for the LCD, GPS antenna and power
 
 ---
 
-## 🌐 How It Works
+## 🔌 Hardware
 
-1. The ESP32 communicates with the NEO-6M via UART to receive GPS coordinates.
-2. The LCD screen displays:
-   - **"Waiting for GPS"** until a fix is acquired.
-   - **"GPS is ready"** once the location is locked.
-3. ESP32 connects to your Wi-Fi network and shows the IP address in the Serial Monitor.
-4. Open a web browser and visit `http://<ESP32_IP>/` to access the live map.
-5. The map updates the current position every 3 seconds using JavaScript and Leaflet.
+| Component | Purpose |
+|---|---|
+| ESP32-WROOM-32 | Main microcontroller, Wi-Fi and web server |
+| u-blox NEO-6M | GPS module (UART, 9600 baud) |
+| 16x2 LCD with I2C backpack (addr `0x27`) | Status display |
+| 10 × 10 cm PCB / jumper wires | Wiring |
+| 5 V supply (USB or battery) | Power |
 
----
+### Pin connections
 
-## 📺 Demo Video
+| ESP32 pin | NEO-6M GPS | LCD (I2C) |
+|---|---|---|
+| GPIO16 (RX2) | TX | — |
+| GPIO17 (TX2) | RX (optional) | — |
+| 3.3 V / 5 V | VCC | VCC |
+| GND | GND | GND |
+| GPIO21 (SDA) | — | SDA |
+| GPIO22 (SCL) | — | SCL |
 
-🎬 **Project Preview**  
-Watch the real-time GPS tracking in action, featuring LCD status updates and live map refreshes:
-
-[▶ Watch Demo Video](https://github.com/MarawanGhazy/ESP32-GPS_Live_Tracking_Device_with_Web_Map/blob/main/assets/VIDEO.mp4)
-
-<video src="https://github.com/MarawanGhazy/ESP32-GPS_Live_Tracking_Device_with_Web_Map/raw/main/assets/VIDEO.mp4" controls style="width:100%; max-width:600px; border-radius:8px;"></video>
-
----
-
-## 📸 Demo Screenshot
-
-A snapshot of the Leaflet map interface running from the ESP32:
-
-![Leaflet Map Screenshot](https://github.com/MarawanGhazy/ESP32-GPS_Live_Tracking_Device_with_Web_Map/blob/main/assets/MAP.jpg)
+📐 Full wiring diagram: [`assets/GPS_TRACKER_SCHEMATICS.pdf`](assets/GPS_TRACKER_SCHEMATICS.pdf)
 
 ---
 
-## 🔧 Libraries Used
+## ⚙️ How it works
 
-Install via **Arduino Library Manager**:
+```mermaid
+flowchart LR
+    GPS["u-blox NEO-6M"] -- "NMEA over UART" --> ESP["ESP32"]
+    ESP -- "I2C" --> LCD["16x2 LCD status"]
+    ESP -- "HTTP over Wi-Fi" --> Browser["Browser: Leaflet live map"]
+```
 
-- [TinyGPS++](https://github.com/mikalhart/TinyGPSPlus)
-- [LiquidCrystal_I2C](https://github.com/johnrickman/LiquidCrystal_I2C)
-- `WiFi.h` – For network access
-- `WebServer.h` – For hosting the local web page
+1. The ESP32 reads NMEA sentences from the NEO-6M on `Serial2` and parses `$GPGGA` lines for latitude, longitude, altitude and satellite count.
+2. The LCD shows **"Waiting for GPS"** until the first valid fix, then **"GPS Connected"**.
+3. The ESP32 joins your Wi-Fi network and prints its IP address to the Serial Monitor.
+4. Opening `http://<ESP32_IP>/` serves a page with the current data and a Leaflet map with a marker. The page reloads every 5 seconds.
 
----
-
-## 🧱 3D-Printed Housing
-
-To enhance portability and protection, the project is enclosed in a custom 3D-printed case designed to fit all components snugly. The housing includes dedicated slots and cutouts for:
-
-- 10x10cm PCB
-- u-blox NEO-6M GPS module (with antenna clearance)
-- 16x2 LCD (front-facing)
-- Power supply access
-
-This enclosure makes the device compact, reliable, and suitable for mobile use—such as mounting on a bike, backpack, or drone.
-
-
-🖼️ **Full Housing Preview:**
-
-![3D Housing Preview](https://github.com/MarawanGhazy/ESP32-GPS_Live_Tracking_Device_with_Web_Map/raw/main/assets/FULL%20BOX%20PREVIEW.png)
-
-> STL files can be sliced using Cura or PrusaSlicer. Recommended material: PLA+ for indoor use or PETG for outdoor environments.
-
+> ℹ️ The ESP32 hosts the page itself, but the viewing device needs internet access to load the Leaflet library and OpenStreetMap tiles.
 
 ---
 
+## 🎬 Demo
 
-## 🚀 Getting Started
+▶️ **[Watch the demo video](assets/VIDEO.mp4)** showing live tracking with LCD status updates and map refreshes.
 
-### 1. Hardware Setup
-- Wire the GPS and LCD to the ESP32 as per the table above.
-- Ensure your GPS antenna has a clear view of the sky for faster satellite lock.
+---
 
-### 2. Arduino IDE Setup
-- Install the latest **Arduino IDE**
-- Add ESP32 support by adding this to **Preferences > Additional Board URLs**:  
-  `https://raw.githubusercontent.com/espressif/arduino-esp32/master/package_esp32_index.json`
-- Install the ESP32 board via **Boards Manager**
-- Install all required libraries listed above
+## 🧱 3D-printed housing
 
-### 3. Clone & Configure
+The enclosure was modelled in **Autodesk Inventor** to fit the 10 × 10 cm PCB, the NEO-6M with antenna clearance, a front-facing LCD and power access. That makes the tracker small enough to mount on a bike, backpack or drone.
+
+| Full assembly | Box | Lid |
+|---|---|---|
+| ![Full housing](assets/FULL%20BOX%20PREVIEW.png) | ![Box](assets/BOX%20PREVIEW.png) | ![Lid](assets/LID%20PREVIEW.png) |
+
+Source CAD files are in [`assets/`](assets): `BOX.ipt`, `LID_FINAL.ipt` and the assembly `FULL BOX.iam`. Export them to STL to print. PLA+ works for indoor use and PETG for outdoor use.
+
+---
+
+## 🚀 Getting started
+
+### 1. Arduino IDE setup
+1. Install the latest [Arduino IDE](https://www.arduino.cc/en/software).
+2. Add this URL under **File → Preferences → Additional Boards Manager URLs**:
+   ```
+   https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+   ```
+3. Install **esp32** by Espressif from the **Boards Manager**.
+4. Install **LiquidCrystal_I2C** from the **Library Manager**. `WiFi.h` and `WebServer.h` come with the ESP32 core.
+
+### 2. Clone and configure
+```bash
 git clone https://github.com/MarawanGhazy/ESP32-GPS_Live_Tracking_Device_with_Web_Map.git
-- Open the .ino file in Arduino IDE
-- Edit Wi-Fi credentials:
- const char* ssid = "YOUR_WIFI_SSID";
+```
+Open `assets/GPS_LIVE_TRACKING/GPS_LIVE_TRACKING.ino` and set your Wi-Fi credentials:
+```cpp
+const char* ssid = "YOUR_WIFI_SSID";
 const char* password = "YOUR_WIFI_PASSWORD";
-Confirm that pin definitions match your wiring.
+```
 
-4. Upload & Run
-Connect ESP32 via USB
+### 3. Upload and run
+1. Connect the ESP32 over USB, select **ESP32 Dev Module** and the correct COM port.
+2. Upload the sketch and open the Serial Monitor at **115200 baud**.
+3. Copy the IP address it prints and open `http://<ESP32_IP>/` in a browser on the same network.
 
-Select the board: ESP32 Dev Module
-
-Select the correct COM port
-
-Upload the sketch and open Serial Monitor (115200 baud)
-
-Once powered:
-
-LCD will show GPS status
-
-Serial Monitor will display the ESP32's IP
-
-Open a browser → http://<ESP32_IP>/ → Watch the map update in real-time!
-
-📡 Notes
-First GPS fix might take a couple of minutes when used outdoors for the first time.
-
-Leaflet.js is fully hosted locally by the ESP32—no external dependencies required.
-
-If you're storing media assets (video/image) on the ESP32, consider using SPIFFS.
-
-🙌 Credits
-Developed by Marawan Ghazy X Anas Wagih
-This project is open-source and available under the MIT license.
+> 💡 The first GPS fix outdoors can take a few minutes. The antenna needs a clear view of the sky.
 
 ---
 
+## 📁 Repository structure
 
+```
+├── assets/
+│   ├── GPS_LIVE_TRACKING/GPS_LIVE_TRACKING.ino   # Firmware
+│   ├── GPS_TRACKER_SCHEMATICS.pdf                # Wiring schematic
+│   ├── BOX.ipt, LID_FINAL.ipt, FULL BOX.iam      # Enclosure CAD (Autodesk Inventor)
+│   ├── *.png, MAP.jpg                            # Renders and screenshots
+│   └── VIDEO.mp4                                 # Demo video
+├── LICENSE
+└── README.md
+```
+
+---
+
+## 🙌 Credits
+
+Developed by **[Marawan Ghazy](https://github.com/MarawanGhazy)** and **[Anas Wagih](https://github.com/AnasWagih25)**.
+Released under the [MIT License](LICENSE).

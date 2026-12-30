@@ -8,8 +8,8 @@
 #define GPS_TX_PIN 17
 
 // Wi-Fi credentials
-const char* ssid = "Mi";
-const char* password = "123456789";
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
 
 // Create a web server on port 80
 WebServer server(80);
